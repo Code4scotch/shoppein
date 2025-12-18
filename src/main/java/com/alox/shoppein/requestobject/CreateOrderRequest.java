@@ -15,7 +15,6 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class CreateOrderRequest {
-    @NotNull
     private Long customerId;
 
     @Valid
@@ -27,10 +26,8 @@ public class CreateOrderRequest {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class OrderItemRequest {
-        @NotNull
         private Long productId;
 
-        @NotNull
         private Integer quantity;
     }
 }

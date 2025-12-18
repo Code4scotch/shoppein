@@ -1,3 +1,28 @@
 spring:
   application:
     name: shoppein
+
+  datasource:
+      url: jdbc:postgresql://localhost:5432/shoppein
+      username: shoppein
+      password: secret
+      driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate  # Use Flyway for production
+    show-sql: false
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+

@@ -2,19 +2,22 @@ package com.alox.shoppein.service;
 
 import com.alox.shoppein.domain.Order;
 import com.alox.shoppein.domain.OrderItem;
+import com.alox.shoppein.domain.OrderStatus;
 import com.alox.shoppein.domain.Product;
 import com.alox.shoppein.dto.OrderDto;
 import com.alox.shoppein.dto.OrderItemDto;
+import com.alox.shoppein.exceptions.ProductNotFoundException;
+import com.alox.shoppein.repository.OrderRepository;
+import com.alox.shoppein.repository.ProductRepository;
 import com.alox.shoppein.requestobject.CreateOrderRequest;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.crossstore.ChangeSetPersister;
-import org.springframework.data.domain.jaxb.SpringDataJaxb;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -23,14 +26,14 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;  // For stock/price checks
 
-    public SpringDataJaxb.OrderDto createOrder(CreateOrderRequest request) {
+    public OrderDto createOrder(CreateOrderRequest request) throws ProductNotFoundException {
         // 1. Validate products & calculate total
         BigDecimal total = BigDecimal.ZERO;
         List<OrderItem> items = new ArrayList<>();
 
         for (CreateOrderRequest.OrderItemRequest itemReq : request.getItems()) {
             Product product = productRepository.findById(itemReq.getProductId())
-                    .orElseThrow(() -> new ChangeSetPersister.NotFoundException("Product not found: " + itemReq.getProductId()));
+                    .orElseThrow(() -> new ProductNotFoundException());
 
             if (product.getStock() < itemReq.getQuantity()) {
                 throw new IllegalArgumentException("Insufficient stock for " + product.getName());
@@ -87,6 +90,12 @@ public class OrderService {
                 .price(item.getPrice())
                 .quantity(item.getQuantity())
                 .totalPrice(item.getTotalPrice())
+                .build();
+    }
+
+    public OrderDto getOrderById(Long id) {
+        return OrderDto.builder()
+                .id(id)
                 .build();
     }
 }
